@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "garra",
+  // public address: www.garrabrasil.workers.dev (Worker name + account subdomain)
+  "name": "www",
   "main": "worker/index.ts",
   "compatibility_date": "2026-09-01",
   // the app is embedded in the Worker by scripts/embed.mjs (see the shortcut note there)

@@ -110,8 +110,8 @@ One sheet (01/01), scale 1:50:
 - GitHub: celsoeletricagoias/garra, branch main. App at the repo root, docs in docs/, Claude config in .claude/.
 - Repo is PUBLIC: client photos and the third-party PDF stay out of git (.gitignore) until it is private.
 - Claude GitHub App installed; v1 pushed to main on 2026-12-09.
-- Cloudflare: live at https://garra.brasil-spda.workers.dev (Worker "garra", account subdomain brasil-spda,
-  daily cron 17 9 * * * UTC). Deployed from the cloud session with `npm run deploy`; the account API token is a
+- Cloudflare: live at https://www.garrabrasil.workers.dev (Worker "www", account subdomain garrabrasil, chosen by
+  the user: "só garra brasil"; "brasil" alone was taken). Daily cron 17 9 * * * UTC. Deployed from the cloud session with `npm run deploy`; the account API token is a
   network secret of the environment for api.cloudflare.com (run wrangler with CLOUDFLARE_API_TOKEN=proxy-injected).
 - The session proxy rewrites every Authorization header to api.cloudflare.com, which breaks the static-assets
   upload (it uses its own JWT). So scripts/embed.mjs inlines dist/ into the Worker (worker/arquivos.ts, generated).
