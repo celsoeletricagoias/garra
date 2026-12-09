@@ -1,7 +1,8 @@
 import { analisar, type EnvAnalise } from './analise';
+import { garra, type EnvGarra } from './garra';
 import { ARQUIVOS } from './arquivos';
 
-type Env = EnvAnalise;
+type Env = EnvAnalise & EnvGarra;
 
 const TIPOS: Record<string, string> = {
   html: 'text/html; charset=utf-8',
@@ -28,6 +29,7 @@ export default {
       );
     }
     if (url.pathname === '/api/analisar') return analisar(request, env);
+    if (url.pathname === '/api/garra') return garra(request, env);
     if (url.pathname.startsWith('/api/')) return Response.json({ erro: 'não encontrado' }, { status: 404 });
     return arquivo(url.pathname, env);
   },

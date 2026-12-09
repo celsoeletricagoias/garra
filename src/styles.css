@@ -827,3 +827,142 @@ legend {
     line-height: 24px;
   }
 }
+
+/* IA Garra: the company's chat panel, under the header on every page */
+.garra {
+  background: var(--cartao);
+  border-bottom: 1px solid var(--linha);
+}
+.garra-barra {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 32px;
+}
+.garra-nome {
+  color: var(--azul);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.garra-campo {
+  flex: 1 1 auto;
+}
+.garra-relatorios {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 12px;
+}
+.garra-aviso,
+.garra-oculta {
+  padding: 0 32px 12px;
+}
+.garra-conversa {
+  padding: 0 32px 16px;
+}
+.garra-falas {
+  max-height: min(50vh, 480px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: var(--fundo);
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+}
+.fala {
+  max-width: 760px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.fala.voce {
+  align-self: flex-end;
+  background: var(--azul-claro);
+}
+.fala.garra {
+  align-self: flex-start;
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+}
+.fala p + p {
+  margin-top: 8px;
+}
+.fatos {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--linha);
+  white-space: normal;
+}
+.fatos ul,
+.conhecimento ul {
+  padding-left: 20px;
+}
+.garra-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding-top: 12px;
+}
+.conhecimento summary {
+  cursor: pointer;
+  color: var(--texto-2);
+}
+.conhecimento[open] {
+  flex-basis: 100%;
+  order: 2;
+}
+.conhecimento p,
+.conhecimento ul {
+  margin-top: 8px;
+}
+.conhecimento li + li {
+  margin-top: 4px;
+}
+.conhecimento li .link {
+  margin-left: 12px;
+}
+@media (max-width: 960px) {
+  /* row 1: name left, reports right (both span the 1fr track, so the button column stays narrow); row 2: question */
+  .garra-barra {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 12px 16px;
+  }
+  .garra-nome {
+    grid-area: 1 / 1 / 2 / -1;
+    justify-self: start;
+    align-self: center;
+  }
+  .garra-relatorios {
+    grid-area: 1 / 1 / 2 / -1;
+    justify-self: end;
+    margin-left: 0;
+  }
+  .garra-relatorios .sec {
+    display: none;
+  }
+  .garra-campo {
+    grid-area: 2 / 1;
+  }
+  .garra-enviar {
+    grid-area: 2 / 2;
+  }
+  .garra-aviso,
+  .garra-oculta,
+  .garra-conversa {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .garra-falas {
+    padding: 12px;
+  }
+}

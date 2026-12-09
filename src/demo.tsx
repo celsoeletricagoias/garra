@@ -29,13 +29,13 @@ export function demo(hash: string) {
   if (hash === '#/prancha') return <PranchaView obra={OBRA} />;
   if (hash === '#/obra') {
     return (
-      <Moldura email="demo">
+      <Moldura email="demo" papel="admin">
         <Editor id={OBRA.id} />
       </Moldura>
     );
   }
   return (
-    <Moldura email="demo">
+    <Moldura email="demo" papel="admin">
       <Editor id={null} />
     </Moldura>
   );

@@ -6,6 +6,7 @@ import { Obras } from './Obras';
 import { Editor } from './Editor';
 import { Prancha } from './Prancha';
 import { demo } from './demo';
+import { Garra } from './Garra';
 import logo from './assets/logo-garra.svg?inline';
 
 function useHash(): string {
@@ -21,7 +22,8 @@ function useHash(): string {
 export function App() {
   const hash = useHash();
   const [sessao, setSessao] = useState<Session | null | undefined>(undefined);
-  const [membro, setMembro] = useState<boolean | undefined>(undefined);
+  // the member's role; null = signed in but not on the team
+  const [papel, setPapel] = useState<string | null | undefined>(undefined);
 
   useEffect(() => {
     void supabase.auth.getSession().then(({ data }) => setSessao(data.session));
@@ -31,34 +33,34 @@ export function App() {
 
   const usuario = sessao?.user.id;
   useEffect(() => {
-    setMembro(undefined);
+    setPapel(undefined);
     if (!usuario) return;
     void supabase
       .from('membros')
       .select('papel')
       .eq('user_id', usuario)
       .maybeSingle()
-      .then(({ data, error }) => setMembro(!error && data !== null));
+      .then(({ data, error }) => setPapel(!error && data ? (data.papel as string) : null));
   }, [usuario]);
 
   if (import.meta.env.DEV && location.search.startsWith('?demo')) return demo(hash);
   if (sessao === undefined) return null;
   if (sessao === null) return <Login />;
-  if (membro === undefined) return null;
+  if (papel === undefined) return null;
   const email = sessao.user.email ?? '';
-  if (!membro) return <SemAcesso email={email} />;
+  if (!papel) return <SemAcesso email={email} />;
 
   const prancha = /^#\/obra\/([0-9a-f-]{36})\/prancha$/.exec(hash);
   if (prancha) return <Prancha id={prancha[1]} />;
   const obra = /^#\/obra\/([0-9a-f-]{36}|nova)$/.exec(hash);
   return (
-    <Moldura email={email}>
+    <Moldura email={email} papel={papel}>
       {obra ? <Editor key={obra[1]} id={obra[1] === 'nova' ? null : obra[1]} /> : <Obras />}
     </Moldura>
   );
 }
 
-export function Moldura({ email, children }: { email: string; children: ReactNode }) {
+export function Moldura({ email, papel, children }: { email: string; papel: string; children: ReactNode }) {
   return (
     <div className="app">
       <header className="topo">
@@ -75,6 +77,7 @@ export function Moldura({ email, children }: { email: string; children: ReactNod
           </button>
         </div>
       </header>
+      <Garra papel={papel} />
       <main>{children}</main>
     </div>
   );

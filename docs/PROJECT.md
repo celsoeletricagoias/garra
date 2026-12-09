@@ -67,7 +67,22 @@ Constraints:
 - Strategic shift (?): MVP = SPDA shed design. Spec v0.1 (generic schematic CAD: wires, terminals, relays)
   saved at docs/spec/especificacao_sistema_cad_eletrico_v0.1.pdf; becomes a later phase if confirmed.
 
-## AI "manager" chat (requested 2026-12-09) — on hold until the SPDA MVP produces data
+## IA Garra chat panel (built 2026-12-09)
+- Owner's split: the IA Garra (Manus) is the company manager agent, in a panel under the header on every page;
+  Claude only reads the photos and pre-fills the project (worker/analise.ts).
+- Flow: src/Garra.tsx -> POST /api/garra {mensagem, tarefa?} -> worker/garra.ts checks the member (user JWT + RLS),
+  builds a snapshot (team, health, newest 100 obras with measures, SPDA counts and material, saved facts) and creates
+  a task in Manus project 725Ui4Q9wUbt2kSFWdb6XB (POST /v2/task.create {project_id, message:{content}}), or continues
+  it (POST /v2/task.sendMessage {task_id, message:{content}}). The panel polls GET /api/garra?tarefa=&desde= every 5 s;
+  the Worker reads GET /v2/task.listMessages and keeps what came after the question (src/conversa.ts, tested).
+- Reports: Dia / Semana / Mês buttons start a new conversation; the report layout lives in the instruction.
+- "Gets smarter": answers end with "PARA ACRESCENTAR AO CONHECIMENTO DA GARRA"; the admin saves those facts with one
+  click into public.conhecimento (admin insert/delete, members read), and every new conversation carries them.
+- Secret MANUS_API_KEY on the Worker (missing = 503 "IA Garra ainda não foi ligada"). Manus auth header: x-manus-api-key.
+- Manus API notes: task.create ignores unknown fields (a probe with a bogus field CREATES a task: never probe it);
+  default agent profile for API tasks is lite (~1 credit for a short reply); task.delete {task_id} exists.
+
+## AI "manager" chat (requested 2026-12-09) — history
 - Provider: Manus API ("Humanos 2.0" in the owner's audio is probably Manus (?)). Check official API docs before integrating.
 - A Manus key was pasted in chat on 2026-12-09: treat it as exposed; user told to revoke it. Never store keys in code/docs;
   production key = Cloudflare Worker secret, server-side only.
@@ -108,7 +123,8 @@ One sheet (01/01), scale 1:50:
 
 ## Repository and access (2026-12-09)
 - GitHub: celsoeletricagoias/garra, branch main. App at the repo root, docs in docs/, Claude config in .claude/.
-- Repo made PRIVATE on 2026-12-09 at the user's request; client photos and the third-party PDF still stay out of git.
+- Repo still PUBLIC: the user asked for private on 2026-12-09, but the session's GitHub proxy refuses settings writes,
+  so the owner switches it (GitHub > Settings > Danger Zone). Client photos and the third-party PDF stay out of git.
 - CI (.github/workflows/ci.yml): npm test + build on every push to main. Weekly backup (backup.yml): Supabase CLI dump
   of schema and data as a 90-day artifact, off until the repo secret SUPABASE_DB_URL (session pooler URI) exists.
 - Claude GitHub App installed; v1 pushed to main on 2026-12-09.
