@@ -1,0 +1,9 @@
+node_modules
+dist
+.wrangler
+.env*
+*.tsbuildinfo
+
+# Private reference material: kept out of git while the repository is public
+docs/spec/reference/modelo_prancha_spda_terceiros.pdf
+docs/spec/reference/exemplo-01-barracao-51x15/foto-*.jpg
