@@ -177,6 +177,31 @@ export function Editor({ id }: { id: string | null }) {
     location.hash = `#/obra/${(data as { id: string }).id}`;
   }
 
+  async function excluir() {
+    if (!obra) return;
+    const pergunta = `Excluir a obra "${obra.cliente}" (rev. ${obra.revisao})? As fotos dela também serão apagadas. Não dá para desfazer.`;
+    if (!confirm(pergunta)) return;
+    setOcupado(true);
+    const { data, error } = await supabase.from('obras').delete().eq('id', obra.id).select('id');
+    if (error || data.length === 0) {
+      setOcupado(false);
+      setAviso({
+        erro: true,
+        texto:
+          error?.code === '23503'
+            ? 'Esta obra tem revisões. Exclua as revisões primeiro.'
+            : error
+              ? 'Não foi possível excluir. Tente de novo.'
+              : 'Só o administrador pode excluir obras',
+      });
+      return;
+    }
+    // the record is gone first, so a failure here only leaves orphan files, never a project without photos
+    const { data: fotos } = await supabase.storage.from('fotos').list(obra.id, { limit: 1000 });
+    if (fotos && fotos.length > 0) await supabase.storage.from('fotos').remove(fotos.map((f) => `${obra.id}/${f.name}`));
+    location.hash = '#/';
+  }
+
   if (carregando) {
     return (
       <section className="pagina">
@@ -209,6 +234,11 @@ export function Editor({ id }: { id: string | null }) {
           </p>
         </div>
         <div className="acoes">
+          {obra && (
+            <button className="secundario perigo" onClick={() => void excluir()} disabled={ocupado}>
+              Excluir
+            </button>
+          )}
           {obra && <Situacao status={obra.status} />}
           {obra && !alterada && projeto && (
             <a className="botao secundario" href={`#/obra/${obra.id}/prancha`}>
