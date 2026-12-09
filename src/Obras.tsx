@@ -37,12 +37,12 @@ export function Obras() {
           <thead>
             <tr>
               <th>Cliente</th>
-              <th>Endereço</th>
+              <th className="opcional">Endereço</th>
               <th className="num">Medidas (m)</th>
-              <th>Classe</th>
+              <th className="opcional">Classe</th>
               <th>Situação</th>
-              <th className="num">Rev.</th>
-              <th className="num">Criada em</th>
+              <th className="num opcional">Rev.</th>
+              <th className="num opcional">Criada em</th>
             </tr>
           </thead>
           <tbody>
@@ -51,16 +51,16 @@ export function Obras() {
                 <td>
                   <a href={`#/obra/${o.id}`}>{o.cliente}</a>
                 </td>
-                <td className="sec">{o.endereco || '—'}</td>
+                <td className="sec opcional">{o.endereco || '—'}</td>
                 <td className="num mono">
                   {fmt(Number(o.dados.comprimento))} × {fmt(Number(o.dados.largura))} × {fmt(Number(o.dados.altura))}
                 </td>
-                <td className="mono">{o.dados.classe}</td>
+                <td className="mono opcional">{o.dados.classe}</td>
                 <td>
                   <Situacao status={o.status} />
                 </td>
-                <td className="num mono">{o.revisao}</td>
-                <td className="num mono">{dataBR(o.criado_em)}</td>
+                <td className="num mono opcional">{o.revisao}</td>
+                <td className="num mono opcional">{dataBR(o.criado_em)}</td>
               </tr>
             ))}
           </tbody>

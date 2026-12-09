@@ -100,7 +100,7 @@ function Carimbo({ obra, titulo, folha }: { obra: Obra; titulo: string; folha: n
       <tbody>
         <tr>
           <td colSpan={4} className="carimbo-logo">
-            <img src={logo} alt="Garra Manutenção Elétrica e Impressão Digital" />
+            <img src={logo} alt="Garra" />
           </td>
         </tr>
         <tr>

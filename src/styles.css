@@ -21,6 +21,8 @@
   font-size: 14px;
   line-height: 20px;
   -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 * {
@@ -215,9 +217,14 @@ select:disabled {
   background: var(--cartao);
   border-bottom: 1px solid var(--linha);
 }
+/* the wordmark sits in the upper half of the logo: bottom-align it so it lines up with the menu */
+.marca {
+  align-self: flex-end;
+  margin-bottom: 2px;
+}
 .marca img {
   display: block;
-  height: 32px;
+  height: 38px;
   width: auto;
 }
 .logo-entrada {
@@ -331,7 +338,7 @@ legend {
 }
 .linha2 {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
 .linha3 {
@@ -478,7 +485,7 @@ legend {
   fill: var(--texto);
 }
 .desenho .tag {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 500;
   fill: var(--cobre);
 }
@@ -488,7 +495,7 @@ legend {
 }
 .desenho .cota text,
 .desenho .nota-desenho {
-  font-size: 12px;
+  font-size: 14px;
   fill: var(--texto-2);
 }
 .desenho .norte line {
@@ -500,8 +507,12 @@ legend {
   fill: var(--texto);
 }
 .desenho .norte text {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 500;
+}
+
+.rolagem {
+  overflow-x: auto;
 }
 
 /* Tables */
@@ -601,6 +612,7 @@ legend {
   max-width: 420mm;
   margin: 0 auto 24px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
@@ -723,5 +735,68 @@ legend {
   }
   .numeros {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* iOS Safari zooms into fields under 16px */
+  input,
+  select {
+    font-size: 16px;
+  }
+  button,
+  .botao,
+  input,
+  select {
+    height: 44px;
+  }
+  .pequeno {
+    height: 40px;
+  }
+  .com-unidade span {
+    top: 12px;
+  }
+  label,
+  .dica,
+  .legenda {
+    font-size: 14px;
+  }
+  h1 {
+    font-size: 24px;
+    line-height: 32px;
+  }
+  .opcional {
+    display: none;
+  }
+  .numero {
+    padding: 12px 16px;
+  }
+  .numero strong {
+    font-size: 18px;
+    line-height: 28px;
+  }
+  /* drawings keep a readable size and scroll sideways */
+  .rolagem .desenho {
+    min-width: 720px;
+  }
+}
+
+/* print sheets shrink to fit the screen; printing keeps them at A3 */
+@media screen and (max-width: 960px) {
+  .folha {
+    zoom: 0.45;
+  }
+}
+@media screen and (max-width: 600px) {
+  .prancha {
+    padding: 16px;
+  }
+  .folha {
+    zoom: 0.2;
+  }
+}
+
+/* narrow phones (Galaxy S24 is 360px wide): keep "12,75 × 7,50" on one line */
+@media (max-width: 400px) {
+  .numero strong {
+    font-size: 16px;
+    line-height: 24px;
   }
 }

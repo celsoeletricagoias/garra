@@ -371,7 +371,9 @@ function Resultado({ p }: { p: Projeto }) {
       {TIPOS.map((t) => (
         <section key={t.tipo} className="painel">
           <h2>{t.titulo}</h2>
-          <Planta p={p} tipo={t.tipo} />
+          <div className="rolagem">
+            <Planta p={p} tipo={t.tipo} />
+          </div>
           <Legenda tipo={t.tipo} />
         </section>
       ))}

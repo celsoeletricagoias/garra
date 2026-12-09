@@ -52,7 +52,7 @@ export function Planta({ p, tipo }: { p: Projeto; tipo: TipoPlanta }) {
         <line key={i} x1={X(x) - 4} y1={y + 4} x2={X(x) + 4} y2={y - 4} />
       ))}
       {xs.slice(1).map((x, i) =>
-        X(x) - X(xs[i]) >= 40 ? (
+        X(x) - X(xs[i]) >= 48 ? (
           <text key={`v${i}`} x={(X(x) + X(xs[i])) / 2} y={y - 6} textAnchor="middle">
             {fmt(x - xs[i])}
           </text>
@@ -69,7 +69,7 @@ export function Planta({ p, tipo }: { p: Projeto; tipo: TipoPlanta }) {
       ))}
       {ys.slice(1).map((y, i) => {
         const meio = (Y(y) + Y(ys[i])) / 2;
-        return Y(ys[i]) - Y(y) >= 40 ? (
+        return Y(ys[i]) - Y(y) >= 48 ? (
           <text key={`v${i}`} x={x - 6} y={meio} textAnchor="middle" transform={`rotate(-90 ${x - 6} ${meio})`}>
             {fmt(y - ys[i])}
           </text>

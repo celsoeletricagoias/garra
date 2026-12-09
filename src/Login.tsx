@@ -24,10 +24,10 @@ export function Login() {
   return (
     <div className="centro">
       <form className="cartao estreito" onSubmit={(e) => void entrar(e)}>
-        <img className="logo-entrada" src={logo} alt="Garra Manutenção Elétrica e Impressão Digital" />
+        <img className="logo-entrada" src={logo} alt="Garra" />
         <div>
           <h1>Entrar</h1>
-          <p className="sec">Projetos de SPDA pela NBR 5419: plantas, material e prancha</p>
+          <p className="sec">Garra Brasil</p>
         </div>
         <label>
           E-mail
