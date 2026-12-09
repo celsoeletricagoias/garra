@@ -108,7 +108,9 @@ One sheet (01/01), scale 1:50:
 
 ## Repository and access (2026-12-09)
 - GitHub: celsoeletricagoias/garra, branch main. App at the repo root, docs in docs/, Claude config in .claude/.
-- Repo is PUBLIC: client photos and the third-party PDF stay out of git (.gitignore) until it is private.
+- Repo made PRIVATE on 2026-12-09 at the user's request; client photos and the third-party PDF still stay out of git.
+- CI (.github/workflows/ci.yml): npm test + build on every push to main. Weekly backup (backup.yml): Supabase CLI dump
+  of schema and data as a 90-day artifact, off until the repo secret SUPABASE_DB_URL (session pooler URI) exists.
 - Claude GitHub App installed; v1 pushed to main on 2026-12-09.
 - Cloudflare: live at https://www.garrabrasil.workers.dev (Worker "www", account subdomain garrabrasil, chosen by
   the user: "só garra brasil"; "brasil" alone was taken). Daily cron 17 9 * * * UTC. Deployed from the cloud session with `npm run deploy`; the account API token is a

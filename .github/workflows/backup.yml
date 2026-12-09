@@ -1,0 +1,31 @@
+# Weekly database backup: the free Supabase plan keeps none. Photos (storage) are not included.
+# Turn it on with the repository secret SUPABASE_DB_URL (Supabase > Connect > Session pooler URI, with the password).
+name: Backup
+on:
+  schedule:
+    - cron: '23 6 * * 0' # Sundays 03:23 in Brasília
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+    steps:
+      - if: env.SUPABASE_DB_URL == ''
+        run: echo "::notice::Add the SUPABASE_DB_URL secret to turn on the weekly backup"
+      - if: env.SUPABASE_DB_URL != ''
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - if: env.SUPABASE_DB_URL != ''
+        run: |
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f schema.sql
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f data.sql --use-copy --data-only
+      - if: env.SUPABASE_DB_URL != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: backup-${{ github.run_id }}
+          path: '*.sql'
+          retention-days: 90
