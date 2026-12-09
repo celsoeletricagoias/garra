@@ -3,6 +3,7 @@ dist
 .wrangler
 .env*
 *.tsbuildinfo
+worker/arquivos.ts
 
 # Private reference material: kept out of git while the repository is public
 docs/spec/reference/modelo_prancha_spda_terceiros.pdf

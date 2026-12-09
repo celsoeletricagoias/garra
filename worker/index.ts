@@ -1,8 +1,16 @@
+import { ARQUIVOS } from './arquivos';
+
 interface Env {
-  ASSETS: Fetcher;
   SUPABASE_URL: string;
   SUPABASE_PUBLISHABLE_KEY: string;
 }
+
+const TIPOS: Record<string, string> = {
+  html: 'text/html; charset=utf-8',
+  js: 'text/javascript; charset=utf-8',
+  css: 'text/css; charset=utf-8',
+  svg: 'image/svg+xml',
+};
 
 export default {
   async fetch(request, env): Promise<Response> {
@@ -22,7 +30,7 @@ export default {
       );
     }
     if (url.pathname.startsWith('/api/')) return Response.json({ erro: 'não encontrado' }, { status: 404 });
-    return env.ASSETS.fetch(request);
+    return arquivo(url.pathname, env);
   },
 
   // Daily: keeps the free Supabase project from pausing after 7 days without requests.
@@ -30,6 +38,24 @@ export default {
     await ping(env);
   },
 } satisfies ExportedHandler<Env>;
+
+function arquivo(pathname: string, env: Env): Response {
+  // any other path gets the app shell: routing happens in the hash
+  const caminho = ARQUIVOS.has(pathname) ? pathname : '/index.html';
+  const supabase = new URL(env.SUPABASE_URL).host;
+  return new Response(ARQUIVOS.get(caminho), {
+    headers: {
+      'content-type': TIPOS[caminho.slice(caminho.lastIndexOf('.') + 1)] ?? 'application/octet-stream',
+      // file names under /assets/ carry a content hash
+      'cache-control': caminho.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache',
+      'x-content-type-options': 'nosniff',
+      'x-frame-options': 'DENY',
+      'referrer-policy': 'strict-origin-when-cross-origin',
+      'permissions-policy': 'camera=(), microphone=(), geolocation=()',
+      'content-security-policy': `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://${supabase}; connect-src 'self' https://${supabase} wss://${supabase}; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`,
+    },
+  });
+}
 
 async function ping(env: Env): Promise<void> {
   const resposta = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/ping`, {

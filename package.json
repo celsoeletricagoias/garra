@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "vite build && node scripts/embed.mjs && tsc -b",
     "test": "node --test 'src/**/*.test.ts'",
     "deploy": "npm run build && wrangler deploy"
   },
