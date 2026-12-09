@@ -128,8 +128,10 @@ One sheet (01/01), scale 1:50:
 - Needs the Worker secret ANTHROPIC_API_KEY (Cloudflare dashboard > Workers > www > Settings > Variables and
   Secrets). Without it the endpoint answers 503 with a plain message. Cost is roughly US$ 0.05-0.15 per reading.
 - Look: blue and white chosen by the user after muse.ai (blue #0040dc from a third-party brand extraction, muse.ai
-  itself is blocked in the cloud session); logo letters recoloured from red to that blue, underline and symbol kept.
-  Drawings keep copper and earth colours on purpose.
+  itself is blocked in the cloud session). Logo is vector now (src/assets/logo-garra.svg): letters traced from the
+  original, the six orbits refit as ellipses and completed past the original crop, all in that blue; yellow underline,
+  pulse and nucleus kept. Favicon (inline PNG in index.html) comes from the same symbol. Drawings keep copper and
+  earth colours on purpose.
 
 ## MVP v1 plan (agreed: generator first, photo reading and risk analysis in v2)
 - Screens: login (Supabase Auth, email + password, sign-ups off) -> obras list -> obra editor (form + results) ->

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { supabase } from './db';
-import logo from './assets/logo-garra.webp?inline';
+import logo from './assets/logo-garra.svg?inline';
 
 export function Login() {
   const [email, setEmail] = useState('');

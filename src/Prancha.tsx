@@ -3,7 +3,7 @@ import { COLUNAS, dataBR, supabase, type Obra } from './db';
 import { calcular, validar } from './spda/calc';
 import { Legenda, Planta, TIPOS } from './spda/Planta';
 import { Memoria, TabelaMaterial } from './Editor';
-import logo from './assets/logo-garra.webp?inline';
+import logo from './assets/logo-garra.svg?inline';
 
 const NOTAS = [
   'Anel em cabo de cobre nu 50 mm², enterrado a 0,50 m e a cerca de 1,00 m das paredes.',

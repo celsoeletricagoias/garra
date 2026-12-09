@@ -6,7 +6,7 @@ import { Obras } from './Obras';
 import { Editor } from './Editor';
 import { Prancha } from './Prancha';
 import { demo } from './demo';
-import logo from './assets/logo-garra.webp?inline';
+import logo from './assets/logo-garra.svg?inline';
 
 function useHash(): string {
   const [hash, setHash] = useState(location.hash);
