@@ -3,6 +3,7 @@ import { COLUNAS, dataBR, supabase, type Obra } from './db';
 import { calcular, validar } from './spda/calc';
 import { Legenda, Planta, TIPOS } from './spda/Planta';
 import { Memoria, TabelaMaterial } from './Editor';
+import logo from './assets/logo-garra.webp?inline';
 
 const NOTAS = [
   'Anel em cabo de cobre nu 50 mm², enterrado a 0,50 m e a cerca de 1,00 m das paredes.',
@@ -97,6 +98,11 @@ function Carimbo({ obra, titulo, folha }: { obra: Obra; titulo: string; folha: n
   return (
     <table className="carimbo">
       <tbody>
+        <tr>
+          <td colSpan={4} className="carimbo-logo">
+            <img src={logo} alt="Garra Manutenção Elétrica e Impressão Digital" />
+          </td>
+        </tr>
         <tr>
           <th>Projeto</th>
           <td colSpan={3}>SPDA, ABNT NBR 5419, classe {obra.dados.classe}</td>

@@ -215,16 +215,15 @@ select:disabled {
   background: var(--cartao);
   border-bottom: 1px solid var(--linha);
 }
-.marca {
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 600;
-  color: var(--texto);
-  text-decoration: none;
+.marca img {
+  display: block;
+  height: 32px;
+  width: auto;
 }
-.marca span {
-  font-weight: 400;
-  color: var(--texto-3);
+.logo-entrada {
+  display: block;
+  width: 224px;
+  height: auto;
 }
 .menu {
   display: flex;
@@ -673,6 +672,11 @@ legend {
   width: 24mm;
   font-weight: 500;
   color: var(--texto-2);
+}
+.carimbo .carimbo-logo img {
+  display: block;
+  height: 14mm;
+  width: auto;
 }
 .carimbo .assinatura td {
   height: 16mm;

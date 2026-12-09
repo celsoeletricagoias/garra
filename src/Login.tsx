@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { supabase } from './db';
+import logo from './assets/logo-garra.webp?inline';
 
 export function Login() {
   const [email, setEmail] = useState('');
@@ -23,9 +24,7 @@ export function Login() {
   return (
     <div className="centro">
       <form className="cartao estreito" onSubmit={(e) => void entrar(e)}>
-        <p className="marca">
-          Garra <span>SPDA</span>
-        </p>
+        <img className="logo-entrada" src={logo} alt="Garra Manutenção Elétrica e Impressão Digital" />
         <div>
           <h1>Entrar</h1>
           <p className="sec">Projetos de SPDA pela NBR 5419: plantas, material e prancha</p>

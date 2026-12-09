@@ -6,6 +6,7 @@ import { Obras } from './Obras';
 import { Editor } from './Editor';
 import { Prancha } from './Prancha';
 import { demo } from './demo';
+import logo from './assets/logo-garra.webp?inline';
 
 function useHash(): string {
   const [hash, setHash] = useState(location.hash);
@@ -62,7 +63,7 @@ export function Moldura({ email, children }: { email: string; children: ReactNod
     <div className="app">
       <header className="topo">
         <a className="marca" href="#/">
-          Garra <span>SPDA</span>
+          <img src={logo} alt="Garra, obras" />
         </a>
         <nav className="menu">
           <a href="#/">Obras</a>
