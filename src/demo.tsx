@@ -27,6 +27,13 @@ const OBRA: Obra = {
 
 export function demo(hash: string) {
   if (hash === '#/prancha') return <PranchaView obra={OBRA} />;
+  if (hash === '#/obra') {
+    return (
+      <Moldura email="demo">
+        <Editor id={OBRA.id} />
+      </Moldura>
+    );
+  }
   return (
     <Moldura email="demo">
       <Editor id={null} />

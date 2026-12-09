@@ -10,6 +10,7 @@ import {
   type Projeto,
   type Telhado,
 } from './spda/calc';
+import type { Leitura } from './spda/leitura';
 import { Legenda, Planta, TIPOS } from './spda/Planta';
 import { Situacao } from './Obras';
 
@@ -110,6 +111,25 @@ export function Editor({ id }: { id: string | null }) {
   function mudar<K extends keyof Form>(campo: K, valor: Form[K]) {
     setForm((f) => ({ ...f, [campo]: valor }));
     setAviso(null);
+  }
+
+  function aplicar(l: Leitura) {
+    const achou = [l.comprimento, l.largura, l.altura, l.vaos, l.telhado, l.frente, l.frenteAberta].some((v) => v !== null);
+    setForm((f) => ({
+      ...f,
+      comprimento: l.comprimento === null ? f.comprimento : texto(l.comprimento),
+      largura: l.largura === null ? f.largura : texto(l.largura),
+      altura: l.altura === null ? f.altura : texto(l.altura),
+      vaos: l.vaos === null ? f.vaos : String(l.vaos),
+      telhado: l.telhado ?? f.telhado,
+      frente: l.frente ?? f.frente,
+      frenteAberta: l.frenteAberta ?? f.frenteAberta,
+    }));
+    setAviso(
+      achou
+        ? { erro: false, texto: 'Medidas preenchidas pela leitura das fotos. Confira e salve.' }
+        : { erro: true, texto: 'A leitura não achou medidas nas fotos. Preencha à mão.' },
+    );
   }
 
   async function salvar() {
@@ -354,7 +374,7 @@ export function Editor({ id }: { id: string | null }) {
               </ul>
             )}
           </form>
-          {obra && <Fotos obraId={obra.id} />}
+          {obra && <Fotos obraId={obra.id} podeLer={!aprovada} aoLer={aplicar} />}
         </div>
         <div className="coluna">
           {projeto ? (
@@ -462,10 +482,64 @@ export function Memoria({ p }: { p: Projeto }) {
   );
 }
 
-function Fotos({ obraId }: { obraId: string }) {
+/** Phone photos run 3-8 MB: shrink to 2048 px on the long edge, enough for the AI reading, before storing. */
+async function reduzir(arquivo: File): Promise<{ dados: Blob; nome: string }> {
+  const nome = arquivo.name.normalize('NFD').replace(/[^\w.-]+/g, '_');
+  try {
+    const imagem = await createImageBitmap(arquivo, { imageOrientation: 'from-image' });
+    const escala = Math.min(1, 2048 / Math.max(imagem.width, imagem.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(imagem.width * escala);
+    canvas.height = Math.round(imagem.height * escala);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('sem canvas');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(imagem, 0, 0, canvas.width, canvas.height);
+    imagem.close();
+    const dados = await new Promise<Blob | null>((pronto) => canvas.toBlob(pronto, 'image/jpeg', 0.85));
+    if (!dados || dados.size >= arquivo.size) return { dados: arquivo, nome };
+    return { dados, nome: `${nome.replace(/\.\w+$/, '')}.jpg` };
+  } catch {
+    return { dados: arquivo, nome };
+  }
+}
+
+type RespostaLeitura = Leitura & { fotos: number; fora: number };
+
+const CONFIANCA = { alta: 'alta', media: 'média', baixa: 'baixa' } as const;
+const fotosTexto = (n: number) => `${n} ${n === 1 ? 'foto' : 'fotos'}`;
+
+function Fotos({ obraId, podeLer, aoLer }: { obraId: string; podeLer: boolean; aoLer: (l: Leitura) => void }) {
   const [fotos, setFotos] = useState<{ caminho: string; url: string }[]>([]);
   const [erro, setErro] = useState('');
   const [enviando, setEnviando] = useState(false);
+  const [lendo, setLendo] = useState(false);
+  const [leitura, setLeitura] = useState<RespostaLeitura | null>(null);
+
+  async function ler() {
+    setLendo(true);
+    setErro('');
+    try {
+      const { data } = await supabase.auth.getSession();
+      const resposta = await fetch('/api/analisar', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${data.session?.access_token ?? ''}` },
+        body: JSON.stringify({ obra: obraId }),
+      });
+      const corpo = (await resposta.json().catch(() => null)) as RespostaLeitura | { erro: string } | null;
+      if (!resposta.ok || corpo === null || 'erro' in corpo) {
+        setErro(corpo !== null && 'erro' in corpo ? corpo.erro : 'A leitura falhou. Tente de novo.');
+        return;
+      }
+      setLeitura(corpo);
+      aoLer(corpo);
+    } catch {
+      setErro('Sem conexão com o servidor. Tente de novo.');
+    } finally {
+      setLendo(false);
+    }
+  }
 
   const carregar = useCallback(async () => {
     const { data, error } = await supabase.storage
@@ -496,24 +570,32 @@ function Fotos({ obraId }: { obraId: string }) {
     if (arquivos.length === 0) return;
     setEnviando(true);
     setErro('');
+    let enviadas = 0;
     for (const arquivo of arquivos) {
-      const nome = `${Date.now()}-${arquivo.name.normalize('NFD').replace(/[^\w.-]+/g, '_')}`;
+      const { dados, nome } = await reduzir(arquivo);
       const { error } = await supabase.storage
         .from('fotos')
-        .upload(`${obraId}/${nome}`, arquivo, { contentType: arquivo.type });
+        .upload(`${obraId}/${Date.now()}-${nome}`, dados, { contentType: dados.type });
       if (error) {
         setErro(`Não foi possível enviar ${arquivo.name}`);
         break;
       }
+      enviadas++;
     }
     setEnviando(false);
-    void carregar();
+    await carregar();
+    if (enviadas > 0 && podeLer) void ler();
   }
 
   return (
     <section className="painel">
       <div className="titulo-painel">
         <h2>Fotos</h2>
+        {podeLer && fotos.length > 0 && (
+          <button className="secundario pequeno" onClick={() => void ler()} disabled={lendo || enviando}>
+            {lendo ? 'Lendo' : 'Ler fotos'}
+          </button>
+        )}
         <label className="botao secundario pequeno">
           {enviando ? 'Enviando' : 'Adicionar fotos'}
           <input
@@ -531,8 +613,30 @@ function Fotos({ obraId }: { obraId: string }) {
         </label>
       </div>
       {erro && <p className="erro">{erro}</p>}
+      {lendo && (
+        <p className="dica" role="status">
+          Lendo as fotos com IA. Leva até 1 minuto.
+        </p>
+      )}
+      {leitura && !lendo && (
+        <div className="leitura">
+          <p className="sec">
+            Leitura de {fotosTexto(leitura.fotos)} · confiança {CONFIANCA[leitura.confianca]}
+            {leitura.fora > 0 ? ` · ${fotosTexto(leitura.fora)} de fora` : ''}
+          </p>
+          {leitura.observacoes.length > 0 && (
+            <ul>
+              {leitura.observacoes.map((n) => (
+                <li key={n}>{n}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
       {fotos.length === 0 ? (
-        <p className="dica">Nenhuma foto ainda. Na versão 2, a leitura das fotos preenche as medidas.</p>
+        <p className="dica">
+          {podeLer ? 'Nenhuma foto ainda. Ao enviar, a IA lê as fotos e preenche as medidas.' : 'Nenhuma foto'}
+        </p>
       ) : (
         <ul className="fotos">
           {fotos.map((f) => (

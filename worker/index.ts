@@ -1,9 +1,7 @@
+import { analisar, type EnvAnalise } from './analise';
 import { ARQUIVOS } from './arquivos';
 
-interface Env {
-  SUPABASE_URL: string;
-  SUPABASE_PUBLISHABLE_KEY: string;
-}
+type Env = EnvAnalise;
 
 const TIPOS: Record<string, string> = {
   html: 'text/html; charset=utf-8',
@@ -29,6 +27,7 @@ export default {
         { status: ok ? 200 : 503, headers: { 'cache-control': 'no-store' } },
       );
     }
+    if (url.pathname === '/api/analisar') return analisar(request, env);
     if (url.pathname.startsWith('/api/')) return Response.json({ erro: 'não encontrado' }, { status: 404 });
     return arquivo(url.pathname, env);
   },

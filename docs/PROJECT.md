@@ -119,6 +119,18 @@ One sheet (01/01), scale 1:50:
 - User declined pasting API tokens. Chosen path: Supabase through the claude.ai connector (OAuth); deploy through
   Cloudflare Workers Builds connected to the repo (push to main = deploy). Connectors load at session start.
 
+## Photo reading (v2, 2026-12-09)
+- Upload shrinks photos to 2048 px JPEG in the browser, then POST /api/analisar {obra} runs automatically
+  (button "Ler fotos" re-runs it). The Worker checks the user's Supabase token through RLS (obra select, storage
+  list/sign with the user's JWT), sends up to 8 photos <= 5 MB as signed URLs to claude-opus-5-5 (effort high,
+  JSON schema output, server-side fallbacks "default"), cleans the result with src/spda/leitura.ts limpar() and
+  returns it. The editor fills only the non-null fields; the user reviews and saves. Class is never read from photos.
+- Needs the Worker secret ANTHROPIC_API_KEY (Cloudflare dashboard > Workers > www > Settings > Variables and
+  Secrets). Without it the endpoint answers 503 with a plain message. Cost is roughly US$ 0.05-0.15 per reading.
+- Look: blue and white chosen by the user after muse.ai (blue #0040dc from a third-party brand extraction, muse.ai
+  itself is blocked in the cloud session); logo letters recoloured from red to that blue, underline and symbol kept.
+  Drawings keep copper and earth colours on purpose.
+
 ## MVP v1 plan (agreed: generator first, photo reading and risk analysis in v2)
 - Screens: login (Supabase Auth, email + password, sign-ups off) -> obras list -> obra editor (form + results) ->
   prancha print view (A3 landscape, 3 sheets, browser "save as PDF"). Hash routing, no router dependency.
