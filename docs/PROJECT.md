@@ -108,8 +108,10 @@ One sheet (01/01), scale 1:50:
 
 ## Repository and access (2026-12-09)
 - GitHub: celsoeletricagoias/garra, branch main. App at the repo root, docs in docs/, Claude config in .claude/.
-- Repo was created PUBLIC: never push before it is private (client photos, third-party PDF with personal data).
-- Push needs the Claude GitHub App installed on the repo (github.com/apps/claude).
+- Repo is PUBLIC: client photos and the third-party PDF stay out of git (.gitignore) until it is private.
+- Claude GitHub App installed; v1 pushed to main on 2026-12-09.
+- Cloudflare: pending. User imports the repo in Workers & Pages (name garra, build `npm run build`,
+  deploy `npx wrangler deploy`); then every push to main deploys.
 - User declined pasting API tokens. Chosen path: Supabase through the claude.ai connector (OAuth); deploy through
   Cloudflare Workers Builds connected to the repo (push to main = deploy). Connectors load at session start.
 
